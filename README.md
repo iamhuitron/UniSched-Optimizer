@@ -6,12 +6,24 @@
 </p>
 
 <p align="left">
-  <a href="https://uni-sched-optimizer.vercel.app/"><img src="https://img.shields.io/badge/Live_Application-uni--sched--optimizer.vercel.app-2563eb?style=flat-square&logo=vercel&logoColor=white" alt="Live App" /></a>
-  <a href="https://github.com/iamhuitron"><img src="https://img.shields.io/badge/Author-@iamhuitron-1e293b?style=flat-square&logo=github&logoColor=white" alt="Author" /></a>
-  <a href="https://github.com/Xaol-Studio"><img src="https://img.shields.io/badge/Studio-@Xaol--Studio-059669?style=flat-square&logo=github&logoColor=white" alt="Studio" /></a>
-  <img src="https://img.shields.io/badge/Algorithm-Backtracking%20%2F%20CSP-purple?style=flat-square" alt="Algorithm" />
-  <img src="https://img.shields.io/badge/Privacy-100%25%20Client--Side%20(Wasm%20OCR)-emerald?style=flat-square" alt="Privacy" />
+  <a href="https://uni-sched-optimizer.vercel.app/"><img src="https://img.shields.io/badge/LIVE_APPLICATION-uni--sched--optimizer.vercel.app-B89758?style=for-the-badge&logo=vercel&logoColor=FAF8F5&labelColor=141210" alt="Live App" /></a>
+  <a href="https://github.com/iamhuitron"><img src="https://img.shields.io/badge/AUTHOR-@iamhuitron-1D1A16?style=for-the-badge&logo=github&logoColor=D4B87A&labelColor=141210" alt="Author" /></a>
+  <a href="https://github.com/Xaol-Studio"><img src="https://img.shields.io/badge/STUDIO-@Xaol--Studio-1D1A16?style=for-the-badge&logo=github&logoColor=D4B87A&labelColor=141210" alt="Studio" /></a>
 </p>
+
+<p align="left">
+  <img src="https://img.shields.io/badge/Algorithm-Backtracking_%2F_CSP-1D1A16?style=flat-square&labelColor=141210&logoColor=D4B87A" alt="Algorithm" />
+  <img src="https://img.shields.io/badge/Privacy-100%25_Local_(Wasm_OCR)-1B3B2B?style=flat-square&labelColor=141210&logoColor=D4B87A" alt="Privacy" />
+  <img src="https://img.shields.io/badge/Tests-35_Passing_(Vitest)-1B3B2B?style=flat-square&logo=vitest&logoColor=D4B87A&labelColor=141210" alt="Tests" />
+</p>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#141210', 'primaryTextColor': '#FAF8F5', 'primaryBorderColor': '#B89758', 'lineColor': '#B89758', 'secondaryColor': '#1D1A16', 'tertiaryColor': '#0D0C0A', 'mainBkg': '#141210', 'nodeBorder': '#B89758', 'clusterBkg': '#0D0C0A', 'clusterBorder': '#262420', 'titleColor': '#D4B87A', 'edgeLabelBackground': '#141210', 'fontFamily': 'JetBrains Mono, Plus Jakarta Sans, sans-serif' }}}%%
+flowchart LR
+    A["University Schedule Input<br/>(PDF / Image / Verified Catalog)"] --> B["Geometric Table Reconstructor<br/>(pdfjs-dist + Wasm tesseract.js)"]
+    B --> C["Normalized ScheduleDataset<br/>(Subjects, Sections, TimeBlocks)"]
+    C --> D["Backtracking CSP Solver<br/>(Hard Windows · Free Days · Min Dead-Time)"]
+```
 
 ---
 
