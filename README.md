@@ -17,7 +17,7 @@
   <a href="https://github.com/iamhuitron/UniSched-Optimizer/actions/workflows/auto-scrape.yml"><img src="https://github.com/iamhuitron/UniSched-Optimizer/actions/workflows/auto-scrape.yml/badge.svg" alt="Catalog CI" /></a>
 </p>
 
-![UniSched Optimizer live preview](./assets/preview.png)
+![UniSched Optimizer interactive demo](./assets/demo.gif)
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#141210', 'primaryTextColor': '#FAF8F5', 'primaryBorderColor': '#B89758', 'lineColor': '#B89758', 'secondaryColor': '#1D1A16', 'tertiaryColor': '#0D0C0A', 'mainBkg': '#141210', 'nodeBorder': '#B89758', 'clusterBkg': '#0D0C0A', 'clusterBorder': '#262420', 'titleColor': '#D4B87A', 'edgeLabelBackground': '#141210', 'fontFamily': 'JetBrains Mono, Plus Jakarta Sans, sans-serif' }}}%%
