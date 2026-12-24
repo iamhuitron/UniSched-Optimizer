@@ -14,8 +14,10 @@
 <p align="left">
   <img src="https://img.shields.io/badge/Algorithm-Backtracking_%2F_CSP-1D1A16?style=flat-square&labelColor=141210&logoColor=D4B87A" alt="Algorithm" />
   <img src="https://img.shields.io/badge/Privacy-100%25_Local_(Wasm_OCR)-1B3B2B?style=flat-square&labelColor=141210&logoColor=D4B87A" alt="Privacy" />
-  <img src="https://img.shields.io/badge/Tests-35_Passing_(Vitest)-1B3B2B?style=flat-square&logo=vitest&logoColor=D4B87A&labelColor=141210" alt="Tests" />
+  <a href="https://github.com/iamhuitron/UniSched-Optimizer/actions/workflows/auto-scrape.yml"><img src="https://github.com/iamhuitron/UniSched-Optimizer/actions/workflows/auto-scrape.yml/badge.svg" alt="Catalog CI" /></a>
 </p>
+
+![UniSched Optimizer live preview](./assets/preview.png)
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#141210', 'primaryTextColor': '#FAF8F5', 'primaryBorderColor': '#B89758', 'lineColor': '#B89758', 'secondaryColor': '#1D1A16', 'tertiaryColor': '#0D0C0A', 'mainBkg': '#141210', 'nodeBorder': '#B89758', 'clusterBkg': '#0D0C0A', 'clusterBorder': '#262420', 'titleColor': '#D4B87A', 'edgeLabelBackground': '#141210', 'fontFamily': 'JetBrains Mono, Plus Jakarta Sans, sans-serif' }}}%%
@@ -27,7 +29,7 @@ flowchart LR
 
 ---
 
-## 📌 Descripción General
+## Descripción General
 
 Sube el PDF (o foto) de los horarios que publica tu universidad, dile tus restricciones —
 a qué hora quieres entrar, a qué hora salir, qué días quieres libres— y te regresa las
