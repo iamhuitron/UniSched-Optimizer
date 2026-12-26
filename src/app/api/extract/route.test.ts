@@ -46,6 +46,13 @@ describe('POST /api/extract', () => {
     expect((await res.json()).error).toMatch(/Tipo de archivo no soportado/);
   });
 
+  it('returns 400 when file is empty', async () => {
+    const file = new File([], 'empty.pdf', { type: 'application/pdf' });
+    const res = await POST(makeFormRequest({ file }));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toMatch(/vacío/);
+  });
+
   it('returns 400 when file exceeds 15MB', async () => {
     const big = new Uint8Array(15 * 1024 * 1024 + 1);
     const file = new File([big], 'huge.pdf', { type: 'application/pdf' });
