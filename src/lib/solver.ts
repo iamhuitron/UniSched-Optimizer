@@ -77,8 +77,8 @@ export function solve(subjects: Subject[], prefs: Preferences = {}): ScheduleOpt
     }
   }
 
-  if (ordered.some((s) => s.sections.length === 0)) {
-    // a required subject has no offered sections at all — no combination can ever succeed
+  if (ordered.length === 0 || ordered.some((s) => s.sections.length === 0)) {
+    // no required subjects, or a required subject has no offered sections
     return [];
   }
 
@@ -109,8 +109,8 @@ function buildOption(chosen: ChosenSection[]): ScheduleOption {
     score,
     stats: {
       daysUsed: days,
-      earliestStart: fromMinutes(Math.min(...starts)),
-      latestEnd: fromMinutes(Math.max(...ends)),
+      earliestStart: starts.length > 0 ? fromMinutes(Math.min(...starts)) : '--:--',
+      latestEnd: ends.length > 0 ? fromMinutes(Math.max(...ends)) : '--:--',
       weeklyHours,
       totalGapMinutes: gapMinutes,
     },

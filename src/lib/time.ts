@@ -37,12 +37,14 @@ export function computeGapMinutes(blocks: TimeBlock[]): number {
   let total = 0;
   for (const dayBlocks of byDay.values()) {
     const sorted = [...dayBlocks].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+    if (sorted.length === 0) continue;
+    let prevEnd = toMinutes(sorted[0]!.end);
     for (let i = 1; i < sorted.length; i++) {
       const curr = sorted[i];
-      const prev = sorted[i - 1];
-      if (!curr || !prev) continue; // unreachable: i < sorted.length is the loop invariant here
-      const gap = toMinutes(curr.start) - toMinutes(prev.end);
+      if (!curr) continue;
+      const gap = toMinutes(curr.start) - prevEnd;
       if (gap > 0) total += gap;
+      prevEnd = Math.max(prevEnd, toMinutes(curr.end));
     }
   }
   return total;

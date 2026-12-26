@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { solve } from './solver';
-import { blocksOverlap } from './time';
+import { blocksOverlap, computeGapMinutes } from './time';
 import type { ScheduleDataset, Subject } from './types';
 import fixture from '../../fixtures/fes-cuautitlan-3er-semestre.json';
 
@@ -151,5 +151,19 @@ describe('solve', () => {
     const options = solve(edgeCaseSubjects);
     expect(options.length).toBe(1);
     expect(options[0]!.sections.length).toBe(2);
+  });
+
+  it('returns empty array when given no subjects or empty required filter', () => {
+    expect(solve([])).toEqual([]);
+    expect(solve(coreSubjects, { requiredSubjectCodes: [] })).toEqual([]);
+  });
+
+  it('tracks running max end time when computing gaps with overlapping blocks', () => {
+    const gap = computeGapMinutes([
+      { day: 1, start: '09:00', end: '12:00' },
+      { day: 1, start: '10:00', end: '11:00' },
+      { day: 1, start: '13:00', end: '14:00' },
+    ]);
+    expect(gap).toBe(60);
   });
 });
