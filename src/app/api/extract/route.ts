@@ -27,6 +27,9 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
+  if (file.size === 0) {
+    return NextResponse.json({ error: 'El archivo está vacío.' }, { status: 400 });
+  }
   if (file.size > MAX_BYTES) {
     return NextResponse.json({ error: 'El archivo pesa más de 15MB.' }, { status: 400 });
   }
