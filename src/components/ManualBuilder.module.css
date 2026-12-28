@@ -5,12 +5,88 @@
   width: 100%;
 }
 
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
 .progress {
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--text-3);
+}
+
+.clearBtn,
+.removeBtn {
+  font: inherit;
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-2);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.clearBtn:hover,
+.removeBtn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.subjectHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.fieldLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 140px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.inlineLabel {
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.inlineField {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.timeInput {
+  font: inherit;
+  font-size: 12.5px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-2);
+  background: var(--stripe);
+  color: var(--text);
+  min-width: 92px;
+}
+
+.formError {
+  margin: 0;
+  font-size: 12px;
+  color: var(--danger-text);
+  background: var(--danger-bg);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
 }
 
 .pickers {

@@ -87,7 +87,7 @@ export default function UploadPanel({ onExtracted }: { onExtracted: (dataset: Sc
       </label>
 
       <div className={styles.formatPill}>
-        ⚡ Soporta horarios en columnas por día (Lun, Mar, Mié...) y en formato combinado (Días + Horario)
+        Soporta horarios en columnas por día (Lun, Mar, Mié...) y en formato combinado (Días + Horario)
       </div>
 
       <label className={styles.hintLabel}>
@@ -114,9 +114,13 @@ export default function UploadPanel({ onExtracted }: { onExtracted: (dataset: Sc
         O si prefieres, arma tu horario a mano desde cero →
       </button>
 
-      {error && <p className={styles.error}>{error}</p>}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
       {warnings.length > 0 && (
-        <div className={styles.warnings}>
+        <div className={styles.warnings} role="status" aria-live="polite">
           <strong>Revisa esto antes de continuar:</strong>
           <ul>
             {warnings.map((w, i) => (

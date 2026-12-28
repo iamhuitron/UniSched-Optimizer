@@ -1,21 +1,31 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ScheduleOption } from '@/lib/types';
 import ScheduleGrid from './ScheduleGrid';
 import styles from './ResultsList.module.css';
 
 const DAY_LABELS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 
-export default function ResultsList({ options }: { options: ScheduleOption[] }) {
+export default function ResultsList({
+  options,
+  calendarName = 'horario-optimo',
+}: {
+  options: ScheduleOption[];
+  calendarName?: string;
+}) {
   const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    setActive(0);
+  }, [options]);
 
   if (options.length === 0) {
     return (
-      <p className={styles.empty}>
+      <p className={styles.empty} role="status" aria-live="polite">
         No encontramos ninguna combinación que cumpla todas las restricciones a la vez. Prueba quitando una
-        restricción — normalmente la ventana de horario o el día libre es la que deja sin opciones a alguna materia.
-        También puedes probar el modo manual para ver exactamente dónde está el choque.
+        restricción — normalmente la ventana de horario, el hueco máximo o el día libre es la que deja sin opciones a
+        alguna materia. También puedes probar el modo manual para ver exactamente dónde está el choque.
       </p>
     );
   }
@@ -25,11 +35,13 @@ export default function ResultsList({ options }: { options: ScheduleOption[] }) 
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.tabs}>
+      <div className={`${styles.tabs} no-print`} role="tablist" aria-label="Opciones de horario generadas">
         {options.map((o, i) => (
           <button
             key={i}
             type="button"
+            role="tab"
+            aria-selected={i === active}
             className={styles.tab}
             data-active={i === active}
             onClick={() => setActive(i)}
@@ -39,7 +51,7 @@ export default function ResultsList({ options }: { options: ScheduleOption[] }) 
         ))}
       </div>
 
-      <div className={styles.stats}>
+      <div className={styles.stats} aria-label="Resumen de la opción seleccionada">
         <span>{option.stats.daysUsed.map((d) => DAY_LABELS[d]).join(', ')}</span>
         <span>
           {option.stats.earliestStart}–{option.stats.latestEnd}
@@ -48,7 +60,7 @@ export default function ResultsList({ options }: { options: ScheduleOption[] }) 
         <span>{option.stats.totalGapMinutes} min de huecos</span>
       </div>
 
-      <ScheduleGrid sections={option.sections} />
+      <ScheduleGrid sections={option.sections} calendarName={`${calendarName}-opcion-${active + 1}`} />
     </div>
   );
 }
