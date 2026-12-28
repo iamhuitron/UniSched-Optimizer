@@ -90,3 +90,23 @@ button:active {
   background: var(--accent-bg);
   color: var(--accent-strong);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+  button:active {
+    transform: none;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    background-image: none;
+    color: #000;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

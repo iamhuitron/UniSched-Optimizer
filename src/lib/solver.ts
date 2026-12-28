@@ -1,5 +1,5 @@
 import type { ChosenSection, Preferences, ScheduleOption, Subject, TimeBlock } from './types';
-import { blocksOverlap, computeGapMinutes, daysUsed, fromMinutes, toMinutes } from './time';
+import { blocksOverlap, computeGapMinutes, daysUsed, fromMinutes, maxDailyGapMinutes, toMinutes } from './time';
 
 /**
  * Finds ranked, non-conflicting combinations of one section per subject.
@@ -16,9 +16,12 @@ import { blocksOverlap, computeGapMinutes, daysUsed, fromMinutes, toMinutes } fr
  * score (fewer/shorter gaps, fewer distinct days on campus).
  */
 export function solve(subjects: Subject[], prefs: Preferences = {}): ScheduleOption[] {
-  const required = prefs.requiredSubjectCodes
-    ? subjects.filter((s) => prefs.requiredSubjectCodes!.includes(s.code))
+  const requiredSet = prefs.requiredSubjectCodes ? new Set(prefs.requiredSubjectCodes) : null;
+  const required = requiredSet
+    ? subjects.filter((s) => requiredSet.has(s.code))
     : subjects;
+  const sortBy = prefs.sortBy ?? 'balanced';
+  const maxGap = prefs.maxGapMinutes;
 
   function blockAllowed(block: TimeBlock): boolean {
     if (prefs.earliestStart && toMinutes(block.start) < toMinutes(prefs.earliestStart)) return false;
@@ -64,7 +67,11 @@ export function solve(subjects: Subject[], prefs: Preferences = {}): ScheduleOpt
 
   function backtrack(i: number) {
     if (i === ordered.length) {
-      results.push(buildOption(chosen));
+      if (maxGap !== undefined) {
+        const blocks = chosen.flatMap((c) => c.section.blocks);
+        if (maxDailyGapMinutes(blocks) > maxGap) return;
+      }
+      results.push(buildOption(chosen, sortBy));
       return;
     }
     const subject = ordered[i];
@@ -89,7 +96,10 @@ export function solve(subjects: Subject[], prefs: Preferences = {}): ScheduleOpt
   return results.slice(0, max);
 }
 
-function buildOption(chosen: ChosenSection[]): ScheduleOption {
+function buildOption(
+  chosen: ChosenSection[],
+  sortBy: NonNullable<Preferences['sortBy']> = 'balanced'
+): ScheduleOption {
   const allBlocks = chosen.flatMap((c) => c.section.blocks);
   const starts = allBlocks.map((b) => toMinutes(b.start));
   const ends = allBlocks.map((b) => toMinutes(b.end));
@@ -100,9 +110,14 @@ function buildOption(chosen: ChosenSection[]): ScheduleOption {
       allBlocks.reduce((sum, b) => sum + (toMinutes(b.end) - toMinutes(b.start)), 0) / 6
     ) / 10; // minutes -> hours, rounded to 1 decimal
 
-  // Higher is better. Gaps and extra days on campus are the two costs students
-  // consistently care about; weights are deliberately simple and easy to retune.
-  const score = 1000 - gapMinutes - days.length * 30;
+  // Higher is better. Default weights stay balanced; compact emphasizes short gaps
+  // and fewer-days strongly rewards consolidating classes into fewer campus days.
+  const score =
+    sortBy === 'compact'
+      ? 1000 - gapMinutes * 2 - days.length * 10
+      : sortBy === 'fewer-days'
+        ? 1000 - days.length * 180 - gapMinutes
+        : 1000 - gapMinutes - days.length * 30;
 
   return {
     sections: [...chosen],

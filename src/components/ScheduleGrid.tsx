@@ -2,6 +2,7 @@
 
 import type { ChosenSection, TimeBlock } from '@/lib/types';
 import { blockKey, conflictingBlockKeys } from '@/lib/conflicts';
+import { buildScheduleIcs, makeIcsFilename } from '@/lib/export-ics';
 import styles from './ScheduleGrid.module.css';
 
 const DAY_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
@@ -41,7 +42,15 @@ function colorFor(code: string, allCodes: string[]): string {
   return PALETTE[idx % PALETTE.length] ?? '#4a4a4a';
 }
 
-export default function ScheduleGrid({ sections }: { sections: ChosenSection[] }) {
+export default function ScheduleGrid({
+  sections,
+  calendarName = 'horario-optimo',
+  showActions = true,
+}: {
+  sections: ChosenSection[];
+  calendarName?: string;
+  showActions?: boolean;
+}) {
   const allBlocks = sections.flatMap((s) =>
     s.section.blocks.map((b) => ({ ...b, subjectCode: s.subjectCode, subjectName: s.subjectName }))
   );
@@ -50,6 +59,23 @@ export default function ScheduleGrid({ sections }: { sections: ChosenSection[] }
 
   if (allBlocks.length === 0) {
     return <p className={styles.emptyHint}>Elige al menos una materia para ver el calendario.</p>;
+  }
+
+  function handleExportIcs() {
+    const ics = buildScheduleIcs(sections, { calendarName });
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = makeIcsFilename(calendarName);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function handlePrint() {
+    window.print();
   }
 
   const daysPresent = Array.from(new Set(allBlocks.map((b) => b.day))).sort((a, b) => a - b);
@@ -108,7 +134,7 @@ export default function ScheduleGrid({ sections }: { sections: ChosenSection[] }
                 }}
               >
                 <b>
-                  {conflicted ? '⚠ ' : ''}
+                  {conflicted ? '[Choque] ' : ''}
                   {b.subjectName}
                 </b>
                 <span>
@@ -131,6 +157,16 @@ export default function ScheduleGrid({ sections }: { sections: ChosenSection[] }
           </div>
         ))}
       </div>
+      {showActions && (
+        <div className={`${styles.exportBar} no-print`}>
+          <button type="button" className={styles.exportBtn} onClick={handleExportIcs}>
+            Exportar .ics (Calendario)
+          </button>
+          <button type="button" className={styles.exportBtnSecondary} onClick={handlePrint}>
+            Imprimir / Guardar PDF
+          </button>
+        </div>
+      )}
     </div>
   );
 }

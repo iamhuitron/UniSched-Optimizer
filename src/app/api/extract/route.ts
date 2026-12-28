@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { extractScheduleLocally } from '@/lib/local-parse';
+import { hasMatchingMagicBytes } from '@/lib/file-validation';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -36,6 +37,12 @@ export async function POST(request: Request) {
 
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
+    if (!hasMatchingMagicBytes(buffer, file.type)) {
+      return NextResponse.json(
+        { error: 'El contenido del archivo no coincide con el formato declarado (PDF, JPG, PNG o WEBP).' },
+        { status: 400 }
+      );
+    }
     const institutionHint = typeof hint === 'string' && hint.trim() ? hint.trim() : undefined;
     const { dataset, warnings } = await extractScheduleLocally(buffer, file.type, {
       institution: institutionHint,
@@ -55,7 +62,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ dataset: { ...dataset, sourceFile: file.name }, warnings });
   } catch (err) {
     console.error('extract route error:', err);
-    const message = err instanceof Error ? err.message : 'Error desconocido al leer el horario.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Ocurrió un error interno al procesar el archivo. Verifica que no esté dañado e inténtalo de nuevo.' },
+      { status: 500 }
+    );
   }
 }
