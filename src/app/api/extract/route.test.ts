@@ -61,12 +61,20 @@ describe('POST /api/extract', () => {
     expect((await res.json()).error).toMatch(/15MB/);
   });
 
+  it('returns 400 when file bytes do not match declared MIME type', async () => {
+    const spoofed = new File(['<html>not a pdf</html>'], 'fake.pdf', { type: 'application/pdf' });
+    const res = await POST(makeFormRequest({ file: spoofed }));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toMatch(/no coincide con el formato/i);
+    expect(mockExtractScheduleLocally).not.toHaveBeenCalled();
+  });
+
   it('returns 422 when parser finds no subjects', async () => {
     mockExtractScheduleLocally.mockResolvedValue({
       dataset: { subjects: [] },
       warnings: ['tabla vacia'],
     });
-    const file = new File(['%PDF'], 'empty.pdf', { type: 'application/pdf' });
+    const file = new File(['%PDF-1.4'], 'empty.pdf', { type: 'application/pdf' });
     const res = await POST(makeFormRequest({ file }));
     expect(res.status).toBe(422);
     const body = await res.json();
@@ -78,7 +86,7 @@ describe('POST /api/extract', () => {
       dataset: { subjects: [{ code: '101', name: 'Calculo', groups: [] }] },
       warnings: [],
     });
-    const file = new File(['%PDF'], 'horario.pdf', { type: 'application/pdf' });
+    const file = new File(['%PDF-1.4'], 'horario.pdf', { type: 'application/pdf' });
     const res = await POST(makeFormRequest({ file, hint: '  UNAM  ' }));
     expect(res.status).toBe(200);
     expect(mockExtractScheduleLocally).toHaveBeenCalledWith(
@@ -91,12 +99,14 @@ describe('POST /api/extract', () => {
     expect(body.dataset.subjects).toHaveLength(1);
   });
 
-  it('returns 500 when parser throws an error', async () => {
+  it('returns a generic 500 error without leaking internal exception messages', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    mockExtractScheduleLocally.mockRejectedValue(new Error('corrupt stream'));
-    const file = new File(['%PDF'], 'bad.pdf', { type: 'application/pdf' });
+    mockExtractScheduleLocally.mockRejectedValue(new Error('corrupt stream /secret/path'));
+    const file = new File(['%PDF-1.4'], 'bad.pdf', { type: 'application/pdf' });
     const res = await POST(makeFormRequest({ file }));
     expect(res.status).toBe(500);
-    expect((await res.json()).error).toBe('corrupt stream');
+    const body = await res.json();
+    expect(body.error).not.toContain('corrupt stream');
+    expect(body.error).not.toContain('/secret/path');
   });
 });
