@@ -123,7 +123,7 @@ facultad. Ver ["Cómo agregar una universidad al catálogo"](#cómo-agregar-una-
 ```bash
 npm run typecheck   # tsc --noEmit
 npm test             # vitest — incluye extracción real de un PDF y una imagen generados
-                      # en la prueba (sin red, sin API): 31 pruebas en total
+                      # en la prueba (sin red, sin API): 64 pruebas en total
 npm run build         # build de producción
 ```
 
@@ -214,15 +214,15 @@ Con el PDF/imagen en mano:
 
 ## Estado actual y capacidades
 
-- El **motor de búsqueda, la detección de choques y el parser local cuentan con 35 pruebas unitarias y de integración**.
+- El **motor de búsqueda, la detección de choques, el exportador `.ics`, la persistencia local, la validación de archivos y el parser local cuentan con 64 pruebas unitarias y de integración**.
 - **Parser Multi-Formato**: Soporta tanto tablas con columnas por día individuales (`Lunes | Martes | Miércoles...`) como tablas con columnas combinadas (`Días: L, M, V` + `Horario: 07:00-09:00` o rangos de días `L-V`).
+- **Filtros y ordenamiento en modo automático**: Ventana de entrada/salida, días libres, hueco máximo permitido entre clases (`maxGapMinutes`), selección rápida de materias (`Seleccionar todas` / `Ninguna`) y modo de prioridad (`Balanceado`, `Menos huecos`, `Menos días en campus`).
+- **Exportación `.ics` e impresión PDF**: Descarga directa del horario (automático o manual) en formato RFC 5545 (`.ics`) para importar a Google Calendar, Apple Calendar u Outlook, además de vista optimizada `@media print` para imprimir o guardar como PDF.
+- **Persistencia local segura**: El dataset activo, el modo (`Automático`/`Manual`), las materias personalizadas y los grupos elegidos se guardan en `localStorage` con validación de esquema para sobrevivir recargas de página.
+- **Endurecimiento de subidas**: `/api/extract` valida firma binaria (*magic bytes*) para PDF, PNG, JPEG y WEBP, responde con errores genéricos en fallos internos y la app emite cabeceras de seguridad (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
 - **Catálogo Expandido**: Incluye facultades y carreras reales de **UNAM** (FES Cuautitlán, FI CU, FES Acatlán, FES Aragón, Ciencias, Iztacala, Zaragoza), **IPN** (ESCOM, UPIICSA, ESIME Zacatenco) y **UAM** (Azcapotzalco, Iztapalapa, Xochimilco, Cuajimalpa), con datasets verificados listos para cargar con 1 clic.
-- **Constructor Manual desde Cero**: Permite armar horarios agregando materias, grupos, días y rangos de horario a mano sin necesidad de subir un PDF, o complementar materias sobre un horario ya extraído.
+- **Constructor Manual desde Cero**: Permite armar horarios agregando y eliminando materias personalizadas, validando rangos horarios y guardando el progreso automáticamente.
 - **Sistema de Scraping Automático**: Incluye script CLI (`npm run scrape:catalog`) y GitHub Action (`.github/workflows/auto-scrape.yml`) programado semanalmente para verificar y actualizar portales oficiales de horarios.
-
-  mayores a cierta duración.
-- Exportar el resultado a imagen/PDF o a un archivo `.ics` para importarlo al calendario.
-- Guardar el progreso del modo manual (hoy se pierde si recargas la página).
 
 ## Stack
 
