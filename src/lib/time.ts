@@ -26,15 +26,14 @@ export function blocksOverlap(
   return toMinutes(a.start) < toMinutes(b.end) && toMinutes(b.start) < toMinutes(a.end);
 }
 
-/** Total idle minutes between consecutive blocks on the same day, summed across all days used. */
-export function computeGapMinutes(blocks: TimeBlock[]): number {
+function gapsByDay(blocks: TimeBlock[]): number[] {
   const byDay = new Map<DayIndex, TimeBlock[]>();
   for (const b of blocks) {
     const list = byDay.get(b.day) ?? [];
     list.push(b);
     byDay.set(b.day, list);
   }
-  let total = 0;
+  const gaps: number[] = [];
   for (const dayBlocks of byDay.values()) {
     const sorted = [...dayBlocks].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
     if (sorted.length === 0) continue;
@@ -43,11 +42,22 @@ export function computeGapMinutes(blocks: TimeBlock[]): number {
       const curr = sorted[i];
       if (!curr) continue;
       const gap = toMinutes(curr.start) - prevEnd;
-      if (gap > 0) total += gap;
+      if (gap > 0) gaps.push(gap);
       prevEnd = Math.max(prevEnd, toMinutes(curr.end));
     }
   }
-  return total;
+  return gaps;
+}
+
+/** Total idle minutes between consecutive blocks on the same day, summed across all days used. */
+export function computeGapMinutes(blocks: TimeBlock[]): number {
+  return gapsByDay(blocks).reduce((sum, gap) => sum + gap, 0);
+}
+
+/** Largest single idle gap between consecutive classes on any day (0 if back-to-back or empty). */
+export function maxDailyGapMinutes(blocks: TimeBlock[]): number {
+  const gaps = gapsByDay(blocks);
+  return gaps.length > 0 ? Math.max(...gaps) : 0;
 }
 
 export function daysUsed(blocks: TimeBlock[]): DayIndex[] {

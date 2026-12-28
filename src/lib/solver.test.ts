@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { solve } from './solver';
-import { blocksOverlap, computeGapMinutes } from './time';
+import { blocksOverlap, computeGapMinutes, maxDailyGapMinutes } from './time';
 import type { ScheduleDataset, Subject } from './types';
 import fixture from '../../fixtures/fes-cuautitlan-3er-semestre.json';
 
@@ -165,5 +165,75 @@ describe('solve', () => {
       { day: 1, start: '13:00', end: '14:00' },
     ]);
     expect(gap).toBe(60);
+    expect(
+      maxDailyGapMinutes([
+        { day: 1, start: '09:00', end: '12:00' },
+        { day: 1, start: '10:00', end: '11:00' },
+        { day: 1, start: '13:00', end: '14:00' },
+        { day: 2, start: '08:00', end: '10:00' },
+        { day: 2, start: '12:00', end: '14:00' },
+      ])
+    ).toBe(120);
+  });
+
+  it('enforces maxGapMinutes as a hard filter', () => {
+    const gappedSubjects: Subject[] = [
+      {
+        code: 'A',
+        name: 'A',
+        sections: [{ id: '1', blocks: [{ day: 0, start: '07:00', end: '09:00' }] }],
+      },
+      {
+        code: 'B',
+        name: 'B',
+        sections: [
+          { id: '1', blocks: [{ day: 0, start: '09:00', end: '11:00' }] },
+          { id: '2', blocks: [{ day: 0, start: '11:00', end: '13:00' }] },
+        ],
+      },
+    ];
+    const tight = solve(gappedSubjects, { maxGapMinutes: 60 });
+    expect(tight).toHaveLength(1);
+    expect(tight[0]!.sections.find((s) => s.subjectCode === 'B')?.section.id).toBe('1');
+
+    const zeroGap = solve(gappedSubjects, { maxGapMinutes: 0 });
+    expect(zeroGap).toHaveLength(1);
+
+    const impossible: Subject[] = [
+      gappedSubjects[0]!,
+      {
+        code: 'B',
+        name: 'B',
+        sections: [{ id: '2', blocks: [{ day: 0, start: '11:00', end: '13:00' }] }],
+      },
+    ];
+    expect(solve(impossible, { maxGapMinutes: 60 })).toEqual([]);
+  });
+
+  it('supports deduplicated requiredSubjectCodes and sortBy fewer-days vs compact', () => {
+    const subjects: Subject[] = [
+      {
+        code: 'A',
+        name: 'A',
+        sections: [{ id: '1', blocks: [{ day: 0, start: '07:00', end: '09:00' }] }],
+      },
+      {
+        code: 'B',
+        name: 'B',
+        sections: [
+          { id: 'spread', blocks: [{ day: 1, start: '07:00', end: '09:00' }] }, // 2 days, 0 gap
+          { id: 'same-day', blocks: [{ day: 0, start: '10:30', end: '12:30' }] }, // 1 day, 90 min gap
+        ],
+      },
+    ];
+
+    const dedup = solve(subjects, { requiredSubjectCodes: ['A', 'A', 'B'] });
+    expect(dedup[0]!.sections).toHaveLength(2);
+
+    const fewerDays = solve(subjects, { sortBy: 'fewer-days' });
+    expect(fewerDays[0]!.sections.find((s) => s.subjectCode === 'B')?.section.id).toBe('same-day');
+
+    const compact = solve(subjects, { sortBy: 'compact' });
+    expect(compact[0]!.sections.find((s) => s.subjectCode === 'B')?.section.id).toBe('spread');
   });
 });

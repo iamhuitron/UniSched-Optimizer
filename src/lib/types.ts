@@ -62,6 +62,10 @@ export interface Preferences {
   latestEnd?: string;
   /** days that must stay completely free */
   daysOff?: DayIndex[];
+  /** reject any combination with a single idle gap larger than this (minutes) */
+  maxGapMinutes?: number;
+  /** ranking strategy for valid combinations; defaults to 'balanced' */
+  sortBy?: 'balanced' | 'compact' | 'fewer-days';
   /** how many ranked options to return, default 5 */
   maxResults?: number;
 }
