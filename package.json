@@ -2,19 +2,18 @@
   "name": "horario-optimo",
   "version": "0.4.0",
   "private": true,
-  "description": "Sube el horario de tu universidad y se lee 100% local (PDF real o OCR, sin API keys ni servicios externos). Dile tus restricciones y obt\u00e9n las mejores combinaciones de grupos sin choques, o arma el tuyo a mano.",
+  "description": "Sube el horario de tu universidad y se lee 100% local (PDF real o OCR, sin API keys ni servicios externos). Dile tus restricciones y obtén las mejores combinaciones de grupos sin choques, o arma el tuyo a mano.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "scrape:catalog": "node scripts/scraper/scrape.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/spa": "^1.0.0",
-    "next": "^15.5.0",
+    "next": "^16.5.3",
     "pdfjs-dist": "^6.2.108",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -29,6 +28,6 @@
     "vitest": "^3.2.0"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.9.0"
   }
 }

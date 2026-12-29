@@ -226,7 +226,7 @@ Con el PDF/imagen en mano:
 
 ## Stack
 
-Next.js 15 (App Router) + TypeScript + React 19. Sin base de datos ni servicio externo de
+Next.js 16 (App Router) + TypeScript + React 19. Sin base de datos ni servicio externo de
 ningún tipo: la lectura de PDF/imagen (`pdfjs-dist` + `tesseract.js`) corre en el propio
 servidor de Next.js, y el resto —el buscador de horarios y la detección de choques—
 corre directo en el navegador.
